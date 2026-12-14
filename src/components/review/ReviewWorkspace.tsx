@@ -36,7 +36,7 @@ type Props = {
   kind: "design" | "flight";
   title: string;
   makerName: string;
-  makerEmail: string;
+  makerEmail?: string;
   waiting: string;
   repoUrl: string | null;
   queueHref: string;
@@ -176,7 +176,7 @@ export function ReviewWorkspace(props: Props) {
         <div className="flex min-w-0 flex-1 flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="truncate text-lg font-bold">{props.title}</h1>
           <span className="truncate font-mono text-xs text-hc-muted">
-            {props.makerName} · {props.makerEmail}
+            {props.makerName}{props.makerEmail && " · " + props.makerEmail}
           </span>
           <span className="rounded border border-line px-1.5 py-px text-xs text-hc-muted">
             {kind === "design" ? "Design" : "Flight"}

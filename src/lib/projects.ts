@@ -15,7 +15,6 @@ import {
   type Submission,
   type User,
 } from "@/lib/db/schema";
-import { isReviewer } from "@/lib/auth/session";
 import { OPEN_STATUSES, isClosed, isInReview } from "@/lib/status";
 
 export type ProjectSummary = Project & { designMinutes: number; buildMinutes: number };
@@ -246,7 +245,7 @@ export async function latestApprovedReview(
 type Viewer = Pick<User, "id" | "role">;
 
 export function canView(user: Viewer, project: Pick<Project, "ownerId">): boolean {
-  return user.id === project.ownerId || isReviewer(user);
+  return user.id === project.ownerId || user.role === "admin";
 }
 
 export function canEdit(user: Viewer, project: Pick<Project, "ownerId" | "status">): boolean {

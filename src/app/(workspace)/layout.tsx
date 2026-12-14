@@ -1,9 +1,11 @@
 import Link from "next/link";
 import { Suspense, type ReactNode } from "react";
+import { WorkspacePresence } from "@/components/WorkspacePresence";
+import type { User } from "@/lib/db/schema";
 import { NavLink } from "@/components/NavLink";
 import { Button } from "@/components/ui/Button";
 import { Fuel } from "@/components/ui/Fuel";
-import { getCurrentUser, isReviewer } from "@/lib/auth/session";
+import { getCurrentUser } from "@/lib/auth/session";
 import { displayNameOf } from "@/lib/names";
 
 const navBase =
@@ -21,7 +23,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
       <header className="border-b border-line bg-white">
         {/* Wraps onto two rows on narrow phones instead of scrolling sideways. */}
         <div className="mx-auto flex min-h-14 max-w-6xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:px-6">
-          <Suspense fallback={<NavLinks signedIn={false} reviewer={false} />}>
+          <Suspense fallback={<NavLinks />}>
             <MainNav />
           </Suspense>
           <Suspense fallback={<div className="h-8 w-28" aria-hidden />}>
@@ -36,7 +38,7 @@ export default function WorkspaceLayout({ children }: { children: ReactNode }) {
 
 async function MainNav() {
   const user = await getCurrentUser();
-  return <NavLinks signedIn={user !== null} reviewer={user !== null && isReviewer(user)} />;
+  return <NavLinks role={user?.role} />;
 }
 
 /** A section link that turns red on its own pages. Falls back to a plain link while the path resolves. */
@@ -62,25 +64,25 @@ function SectionLink({ href, match, children }: { href: string; match?: string[]
   );
 }
 
-function NavLinks({ signedIn, reviewer }: { signedIn: boolean; reviewer: boolean }) {
+function NavLinks({ role }: { role?: User["role"] }) {
   return (
     <nav className="flex min-w-0 items-center gap-2 sm:gap-4">
       <Link
-        href={signedIn ? "/hangar" : "/"}
+        href={role ? "/hangar" : "/"}
         className="mr-2 shrink-0 font-bold tracking-tight"
       >
         Throttle
       </Link>
-      {signedIn && (
+      {role && (
         <SectionLink href="/hangar" match={["/hangar", "/projects", "/submit"]}>
           Hangar
         </SectionLink>
       )}
-      {reviewer && (
-        <SectionLink href="/admin">
+      {(role === "admin" || role === "reviewer") && (
+        <SectionLink href={role === "admin" ? "/admin" : "/admin/reviews"}>
           <span className="inline-flex items-center gap-1.5">
             <span aria-hidden className="size-1.5 rounded-full bg-hc-red" />
-            Staff
+            {role === "admin" ? "Admin" : "Review"}
           </span>
         </SectionLink>
       )}
@@ -99,6 +101,7 @@ async function UserMenu() {
   }
   return (
     <div className="flex shrink-0 items-center gap-3">
+      {user.hcaId && <WorkspacePresence />}
       <span className="hidden max-w-40 truncate text-sm text-hc-dark/80 md:inline">
         {displayNameOf(user)}
       </span>

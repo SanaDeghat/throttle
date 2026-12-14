@@ -8,17 +8,21 @@ import { Icon } from "@/components/ui/Icon";
 import { Stat } from "@/components/ui/Stat";
 import { cx } from "@/components/ui/cx";
 import { getOverviewStats, listActivity, listOldestPending } from "@/lib/admin";
-import { requireReviewer } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { formatDuration } from "@/lib/format";
 import { listGrantsToSend } from "@/lib/reviews";
 import { formatUSD } from "@/lib/tiers";
 
-export const metadata: Metadata = { title: "Staff · Throttle" };
+export const metadata: Metadata = { title: "Admin · Throttle" };
 
-export default function StaffOverviewPage() {
+export default function AdminOverviewPage() {
   return (
     <div className="space-y-6">
-      <PageTitle title="Overview" />
+      <PageTitle title="Overview">
+        <Link href="/admin/stats" className="text-sm font-bold text-hc-blue-dark hover:underline">
+          View stats
+        </Link>
+      </PageTitle>
       <Suspense fallback={<OverviewSkeleton />}>
         <Overview />
       </Suspense>
@@ -37,7 +41,7 @@ function OverviewSkeleton() {
 }
 
 async function Overview() {
-  await requireReviewer();
+  await requireAdmin();
   const [stats, pending, grants, activity] = await Promise.all([
     getOverviewStats(),
     listOldestPending(5),

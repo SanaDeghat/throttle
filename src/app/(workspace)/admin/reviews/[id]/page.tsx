@@ -40,10 +40,11 @@ function ReviewSkeleton() {
 async function Review({ params }: Props) {
   const user = await requireReviewer();
   const { id } = await params;
-  const detail = await getReviewDetail(id);
+  const detail = await getReviewDetail(id, user.role === "admin");
   if (!detail) notFound();
 
   const { submission, project, owner, claim } = detail;
+  const adminEmail = user.role === "admin" ? owner.email : undefined;
   const kind = submission.kind;
   const pending = submission.status === "pending";
   const phase = kind === "design" ? "design" : "build";
@@ -70,7 +71,7 @@ async function Review({ params }: Props) {
         kind={kind}
         title={project.title}
         makerName={owner.name}
-        makerEmail={owner.email}
+        makerEmail={adminEmail}
         waiting={pending ? `waiting ${formatDuration(detail.waitingSeconds)}` : "decided"}
         repoUrl={repo ? repoWebUrl(repo) : null}
         queueHref={queueHref}
@@ -93,7 +94,7 @@ async function Review({ params }: Props) {
           ),
           submission: <SubmissionPanel submission={submission} />,
           history: (
-            <HistoryPanel reviews={detail.history} audit={detail.audit} ownerEmail={owner.email} />
+            <HistoryPanel reviews={detail.history} audit={detail.audit} ownerEmail={adminEmail} />
           ),
         }}
         decidedNote={

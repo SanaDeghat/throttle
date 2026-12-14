@@ -16,12 +16,12 @@ import {
 import { TierPill } from "@/components/ui/Pill";
 import { cx } from "@/components/ui/cx";
 import { GRANT_FILTERS, listGrants, parseGrantFilter, type GrantRow } from "@/lib/admin";
-import { requireReviewer } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 import { reviewedHours, reviewedTier } from "@/lib/projects";
 import { formatHoursExact, formatUSD } from "@/lib/tiers";
 
-export const metadata: Metadata = { title: "Grants · Staff · Throttle" };
+export const metadata: Metadata = { title: "Grants · Admin · Throttle" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -37,7 +37,7 @@ export default function GrantsPage({ searchParams }: Props) {
 }
 
 async function Grants({ searchParams }: Props) {
-  await requireReviewer();
+  await requireAdmin();
   const filter = parseGrantFilter((await searchParams).filter);
   const rows = await listGrants(filter);
   const total = rows.reduce((sum, r) => sum + r.grantCents, 0);

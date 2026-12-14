@@ -3,9 +3,9 @@ import { Suspense } from "react";
 import { ActivityTable } from "@/components/admin/ActivityTable";
 import { EmptyPanel, PageTitle, Pager, TableSkeleton, hrefWith } from "@/components/admin/AdminUI";
 import { listActivity, parsePage } from "@/lib/admin";
-import { requireReviewer } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 
-export const metadata: Metadata = { title: "Activity · Staff · Throttle" };
+export const metadata: Metadata = { title: "Activity · Admin · Throttle" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -21,7 +21,7 @@ export default function ActivityPage({ searchParams }: Props) {
 }
 
 async function Activity({ searchParams }: Props) {
-  await requireReviewer();
+  await requireAdmin();
   const page = parsePage((await searchParams).page);
   const result = await listActivity({ page });
 

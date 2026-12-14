@@ -17,10 +17,10 @@ import { RoleSelect } from "@/components/admin/RoleSelect";
 import { Fuel } from "@/components/ui/Fuel";
 import { cx } from "@/components/ui/cx";
 import { listUsers, parsePage, parseQuery, type AdminUserRow } from "@/lib/admin";
-import { requireReviewer } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { formatDate } from "@/lib/format";
 
-export const metadata: Metadata = { title: "Users · Staff · Throttle" };
+export const metadata: Metadata = { title: "Users · Admin · Throttle" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -38,7 +38,7 @@ export default function AdminUsersPage({ searchParams }: Props) {
 }
 
 async function Users({ searchParams }: Props) {
-  const viewer = await requireReviewer();
+  const viewer = await requireAdmin();
   const params = await searchParams;
   const q = parseQuery(params.q);
   const page = parsePage(params.page);

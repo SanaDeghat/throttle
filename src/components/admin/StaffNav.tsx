@@ -6,6 +6,7 @@ import { cx } from "@/components/ui/cx";
 
 const ITEMS = [
   { href: "/admin", label: "Overview" },
+  { href: "/admin/stats", label: "Stats" },
   { href: "/admin/reviews", label: "Reviews" },
   { href: "/admin/grants", label: "Grants" },
   { href: "/admin/projects", label: "Projects" },
@@ -19,13 +20,13 @@ function isActive(pathname: string, href: string): boolean {
 }
 
 /** Same shape as the docs nav: a scroll row on mobile, a sticky column from md. */
-export function StaffNav({ role }: { role: string }) {
+export function StaffNav() {
   const pathname = usePathname();
   return (
-    <nav aria-label="Staff" className="overflow-x-auto md:sticky md:top-6 md:overflow-visible">
-      <p className="hidden pb-3 text-xs text-hc-muted md:block md:pl-3">Staff · {role}</p>
+    <nav aria-label="Admin" className="overflow-x-auto md:sticky md:top-6 md:overflow-visible">
+      <p className="hidden pb-3 text-xs text-hc-muted md:block md:pl-3">Admin</p>
       <ul className="flex gap-4 whitespace-nowrap md:flex-col md:gap-0.5">
-        <li className="flex items-center text-xs text-hc-muted md:hidden">Staff · {role}</li>
+        <li className="flex items-center text-xs text-hc-muted md:hidden">Admin</li>
         {ITEMS.map((item) => {
           const active = isActive(pathname, item.href);
           return (
@@ -47,15 +48,5 @@ export function StaffNav({ role }: { role: string }) {
         })}
       </ul>
     </nav>
-  );
-}
-
-export function StaffNavSkeleton() {
-  return (
-    <div aria-hidden className="flex gap-4 py-2.5 md:flex-col md:gap-2 md:py-0 md:pl-3">
-      {ITEMS.map((item) => (
-        <div key={item.href} className="h-4 w-16 rounded bg-line/70 md:w-24" />
-      ))}
-    </div>
   );
 }

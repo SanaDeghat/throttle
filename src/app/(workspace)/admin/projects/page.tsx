@@ -24,12 +24,12 @@ import {
   parseQuery,
   type AdminProjectRow,
 } from "@/lib/admin";
-import { requireReviewer } from "@/lib/auth/session";
+import { requireAdmin } from "@/lib/auth/session";
 import { CATEGORY_LABEL } from "@/lib/categories";
 import { formatDate } from "@/lib/format";
 import { formatHours } from "@/lib/tiers";
 
-export const metadata: Metadata = { title: "Projects · Staff · Throttle" };
+export const metadata: Metadata = { title: "Projects · Admin · Throttle" };
 
 type Props = { searchParams: Promise<Record<string, string | string[] | undefined>> };
 
@@ -47,7 +47,7 @@ export default function AdminProjectsPage({ searchParams }: Props) {
 }
 
 async function Projects({ searchParams }: Props) {
-  await requireReviewer();
+  await requireAdmin();
   const params = await searchParams;
   const filter = parseProjectFilter(params.status);
   const q = parseQuery(params.q);

@@ -17,7 +17,7 @@ import {
 import { grantSent } from "@/lib/reviews";
 import type { ProjectStatus } from "@/lib/status";
 
-// Staff panel queries. Every page that calls these runs requireReviewer() first.
+// Admin pages check requireAdmin() before loading these queries.
 
 export const PAGE_SIZE = 50;
 

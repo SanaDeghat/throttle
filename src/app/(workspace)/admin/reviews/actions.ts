@@ -4,7 +4,7 @@ import { revalidatePath } from "next/cache";
 import { redirect } from "next/navigation";
 import { and, eq, isNull, lt, or, sql } from "drizzle-orm";
 import { logAudit } from "@/lib/audit";
-import { requireReviewer } from "@/lib/auth/session";
+import { requireAdmin, requireReviewer } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import {
   auditLog,
@@ -198,7 +198,7 @@ export async function decide(_prev: DecideState, formData: FormData): Promise<De
 
 /** Records (in the audit log) that an approved design grant was sent on HCB. */
 export async function markGrantSent(formData: FormData): Promise<void> {
-  const user = await requireReviewer();
+  const user = await requireAdmin();
   const reviewId = str(formData, "reviewId");
   const db = await getDb();
 

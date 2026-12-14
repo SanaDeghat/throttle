@@ -229,10 +229,10 @@ export type ReviewDetail = {
   /** Every review of this project, newest first. */
   history: HistoryReview[];
   /** Newest first. */
-  audit: AuditRow[];
+  audit: AuditRow[] | null;
 };
 
-export async function getReviewDetail(submissionId: string): Promise<ReviewDetail | null> {
+export async function getReviewDetail(submissionId: string, includeAudit: boolean): Promise<ReviewDetail | null> {
   const db = await getDb();
   const [head] = await db
     .select({
@@ -271,7 +271,7 @@ export async function getReviewDetail(submissionId: string): Promise<ReviewDetai
       .leftJoin(reviewer, eq(reviews.reviewerId, reviewer.id))
       .where(eq(reviews.projectId, projectId))
       .orderBy(desc(reviews.createdAt)),
-    db
+    !includeAudit ? null : db
       .select({
         id: auditLog.id,
         action: auditLog.action,

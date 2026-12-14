@@ -280,8 +280,8 @@ export function HistoryPanel({
   ownerEmail,
 }: {
   reviews: HistoryReview[];
-  audit: AuditRow[];
-  ownerEmail: string;
+  audit: AuditRow[] | null;
+  ownerEmail?: string;
 }) {
   return (
     <div className="space-y-5">
@@ -335,7 +335,7 @@ export function HistoryPanel({
                     </div>
                   </dl>
 
-                  {needsGrant && (
+                  {ownerEmail && needsGrant && (
                     <div className="flex flex-wrap items-center gap-3 rounded-lg border border-l-2 border-line border-l-hc-red px-3 py-2 text-sm">
                       <span className="min-w-0 flex-1">
                         Send <span className="font-mono font-bold">{formatUSD(r.grantCents)}</span> HCB grant to{" "}
@@ -374,29 +374,31 @@ export function HistoryPanel({
         )}
       </section>
 
-      <section className="space-y-2">
-        <h3 className={label}>Audit log</h3>
-        {audit.length === 0 ? (
-          <Empty>Nothing logged yet</Empty>
-        ) : (
-          <div className={cx(panel, "overflow-x-auto")}>
-            <table className="w-full min-w-[36rem] font-mono text-xs">
-              <tbody className="divide-y divide-line">
-                {audit.map((a) => (
-                  <tr key={a.id}>
-                    <td className="px-5 py-1.5 whitespace-nowrap text-hc-muted">
-                      <time dateTime={a.createdAt.toISOString()}>{formatDate(a.createdAt)}</time>
-                    </td>
-                    <td className="px-3 py-1.5 whitespace-nowrap text-hc-dark">{a.action}</td>
-                    <td className="px-3 py-1.5 whitespace-nowrap text-hc-dark/80">{a.actorName ?? "system"}</td>
-                    <td className="px-5 py-1.5 break-all text-hc-muted">{auditMeta(a.meta)}</td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
-        )}
-      </section>
+      {audit && (
+        <section className="space-y-2">
+          <h3 className={label}>Audit log</h3>
+          {audit.length === 0 ? (
+            <Empty>Nothing logged yet</Empty>
+          ) : (
+            <div className={cx(panel, "overflow-x-auto")}>
+              <table className="w-full min-w-[36rem] font-mono text-xs">
+                <tbody className="divide-y divide-line">
+                  {audit.map((a) => (
+                    <tr key={a.id}>
+                      <td className="px-5 py-1.5 whitespace-nowrap text-hc-muted">
+                        <time dateTime={a.createdAt.toISOString()}>{formatDate(a.createdAt)}</time>
+                      </td>
+                      <td className="px-3 py-1.5 whitespace-nowrap text-hc-dark">{a.action}</td>
+                      <td className="px-3 py-1.5 whitespace-nowrap text-hc-dark/80">{a.actorName ?? "system"}</td>
+                      <td className="px-5 py-1.5 break-all text-hc-muted">{auditMeta(a.meta)}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          )}
+        </section>
+      )}
     </div>
   );
 }

@@ -50,7 +50,7 @@ async function Queue({ searchParams }: Props) {
   const [stats, rows, grants] = await Promise.all([
     queueStats(kind),
     listQueue(kind),
-    listGrantsToSend(),
+    user.role === "admin" ? listGrantsToSend() : [],
   ]);
 
   const statItems = [
@@ -68,11 +68,13 @@ async function Queue({ searchParams }: Props) {
 
   return (
     <div className="space-y-6">
-      <div className="grid grid-cols-1 divide-y divide-line rounded-lg border border-line bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
-        {statItems.map((s) => (
-          <Stat key={s.label} label={s.label} value={s.value} className="px-5 py-4" />
-        ))}
-      </div>
+      {user.role === "admin" && (
+        <div className="grid grid-cols-1 divide-y divide-line rounded-lg border border-line bg-white sm:grid-cols-3 sm:divide-x sm:divide-y-0">
+          {statItems.map((s) => (
+            <Stat key={s.label} label={s.label} value={s.value} className="px-5 py-4" />
+          ))}
+        </div>
+      )}
 
       {grants.length > 0 && <GrantsToSend grants={grants} />}
 
