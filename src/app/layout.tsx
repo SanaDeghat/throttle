@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { IBM_Plex_Mono } from "next/font/google";
+import Script from "next/script";
 import "./globals.css";
 
 const plexMono = IBM_Plex_Mono({
@@ -24,7 +25,21 @@ export const metadata: Metadata = {
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${plexMono.variable} antialiased`}>
-      <body className="font-sans">{children}</body>
+      <body className="font-sans">
+        {children}
+        <Script id="plausible-init">
+          {`
+            window.plausible = window.plausible || function () {
+              (plausible.q = plausible.q || []).push(arguments);
+            };
+            plausible.init = plausible.init || function (options) {
+              plausible.o = options || {};
+            };
+            plausible.init();
+          `}
+        </Script>
+        <Script async src="https://plausible.io/js/pa-ISQ10lzBbzi68PSKj7vdB.js" />
+      </body>
     </html>
   );
 }
