@@ -3,7 +3,7 @@ import { eq, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { users, type IdvStatus, type User } from "@/lib/db/schema";
 import { fetchIdvStatus } from "@/lib/auth/idv";
-import { slackDisplayName } from "@/lib/slack";
+import { slackDisplayName, slackIdForEmail } from "@/lib/slack";
 
 type Role = User["role"];
 
@@ -132,4 +132,34 @@ export async function upsertUser(profile: SignInProfile): Promise<User> {
     .onConflictDoUpdate({ target: users.email, set: { email, ...idv } })
     .returning();
   return created;
+}
+
+// When each user's Slack name was last checked, per server process.
+const nameCheckedAt = new Map<string, number>();
+const NAME_REFRESH_MS = 6 * 60 * 60 * 1000;
+
+/**
+ * Keeps signed-in people's names in step with Slack without making them sign
+ * in again: at most every few hours, looks up their Slack display name (and
+ * their Slack id, if we never got one) and saves it. Never throws.
+ */
+export async function refreshSlackName(user: User): Promise<void> {
+  if (!user.hcaId) return; // dev logins keep their fixed names
+  const last = nameCheckedAt.get(user.id) ?? 0;
+  if (Date.now() - last < NAME_REFRESH_MS) return;
+  nameCheckedAt.set(user.id, Date.now());
+
+  try {
+    const slackId = user.slackId || (await slackIdForEmail(user.email));
+    if (!slackId) return;
+    const name = (await slackDisplayName(slackId))?.trim();
+    if (!name && slackId === user.slackId) return;
+    const db = await getDb();
+    await db
+      .update(users)
+      .set({ slackId, ...(name ? { displayName: name } : {}) })
+      .where(eq(users.id, user.id));
+  } catch (err) {
+    console.error("[users] Slack name refresh failed", err);
+  }
 }

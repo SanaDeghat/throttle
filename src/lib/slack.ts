@@ -82,3 +82,31 @@ export async function slackDisplayName(slackId: string): Promise<string | null> 
   const token = process.env.SLACK_BOT_TOKEN;
   return (token ? await fromSlackApi(slackId, token) : null) ?? (await fromCachet(slackId));
 }
+
+const lookupByEmailSchema = z.object({
+  ok: z.boolean(),
+  user: z.object({ id: z.string() }).optional(),
+});
+
+/**
+ * Slack user id for an email, or null. Needs SLACK_BOT_TOKEN with the
+ * users:read.email scope; without it this always returns null.
+ */
+export async function slackIdForEmail(email: string): Promise<string | null> {
+  const token = process.env.SLACK_BOT_TOKEN;
+  if (!token || !email) return null;
+  try {
+    const url = new URL("https://slack.com/api/users.lookupByEmail");
+    url.searchParams.set("email", email);
+    const res = await fetch(url, {
+      headers: { authorization: `Bearer ${token}` },
+      cache: "no-store",
+      signal: AbortSignal.timeout(3000),
+    });
+    if (!res.ok) return null;
+    const parsed = lookupByEmailSchema.safeParse(await res.json());
+    return parsed.success && parsed.data.ok ? (parsed.data.user?.id ?? null) : null;
+  } catch {
+    return null;
+  }
+}

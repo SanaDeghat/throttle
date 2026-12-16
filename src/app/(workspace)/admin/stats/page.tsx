@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { FilterTabs, PageTitle, panel, td, th, theadRow } from "@/components/admin/AdminUI";
 import { OutcomeBar, ShareChart } from "@/components/admin/StatsCharts";
@@ -6,6 +7,7 @@ import { StatsTabs } from "@/components/admin/StatsTabs";
 import { Stat } from "@/components/ui/Stat";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDate, formatDuration } from "@/lib/format";
+import { getMemberStats } from "@/lib/member-stats";
 import { getProgramStats } from "@/lib/program-stats";
 import { STATUS_LABEL } from "@/lib/status";
 import { formatHoursExact, formatUSD, minutesToHours } from "@/lib/tiers";
@@ -45,7 +47,12 @@ function Metrics({ values }: { values: Record<string, number | string> }) {
 async function Stats({ searchParams }: Props) {
   await requireAdmin();
   const days = (await searchParams).days === "30" ? 30 : 7;
-  const { accounts, presence, daily, stages, work, decisions } = await getProgramStats(days);
+  const [{ accounts, presence, daily, stages, work, decisions }, members] = await Promise.all([
+    getProgramStats(days),
+    getMemberStats(days),
+  ]);
+  const [newMembers, existingMembers, untracked] = members.groups;
+  const trackedMembers = newMembers.members + existingMembers.members;
   const peak = Math.max(0, ...daily.flatMap((row) => series.map(({ key }) => row[key] ?? 0)));
 
   const design = decisions.find((row) => row.kind === "design");
@@ -64,6 +71,25 @@ async function Stats({ searchParams }: Props) {
         "Visitors today": daily[0].visitors ?? "—",
         "Devlog DAU today": daily[0].authors,
       }} />
+
+      <section className={`${panel} space-y-3 p-5`}>
+        <div className="flex flex-wrap items-baseline justify-between gap-2">
+          <h2 className="text-lg font-bold">New vs existing Hack Clubbers</h2>
+          <Link href="/admin/stats/members" className="text-sm font-bold text-hc-blue-dark hover:underline">
+            Full breakdown →
+          </Link>
+        </div>
+        <Metrics values={{
+          "New to Hack Club": newMembers.members,
+          "Existing Hack Clubbers": existingMembers.members,
+          "New share": trackedMembers ? `${Math.round((100 * newMembers.members) / trackedMembers)}%` : "—",
+          "Not tracked": untracked.members,
+        }} />
+        <p className="text-sm text-hc-muted">
+          New means they weren&apos;t ID-verified with Hack Club when they first signed in to Throttle. Not tracked
+          covers accounts made before this was recorded.
+        </p>
+      </section>
 
       <FilterTabs label="Reporting period" items={([7, 30] as const).map((period) => ({
         label: `Last ${period} days`,

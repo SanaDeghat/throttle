@@ -1,12 +1,13 @@
 import "server-only";
 import { cache } from "react";
 import { cookies } from "next/headers";
-import { connection } from "next/server";
+import { after, connection } from "next/server";
 import { notFound, redirect } from "next/navigation";
 import { and, eq, gt, lt, sql } from "drizzle-orm";
 import { getDb } from "@/lib/db";
 import { sessions, users, type User } from "@/lib/db/schema";
 import { randomToken, sha256Hex } from "./crypto";
+import { refreshSlackName } from "./users";
 
 export const SESSION_COOKIE = "throttle_session";
 const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
@@ -52,6 +53,9 @@ export const getCurrentUser = cache(async (): Promise<User | null> => {
     )
     .limit(1);
 
+  // Picks up Slack name changes (and names for people who signed in before we
+  // asked for their Slack id) after the response is sent.
+  if (row) after(() => refreshSlackName(row.user));
   return row?.user ?? null;
 });
 
