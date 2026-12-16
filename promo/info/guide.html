@@ -1,0 +1,771 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Throttle: the pilot's guide</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&display=block" rel="stylesheet">
+<style>
+  @font-face { font-family: "Phantom Sans"; src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Regular.woff2") format("woff2"); font-weight: normal; font-display: block; }
+  @font-face { font-family: "Phantom Sans"; src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Italic.woff2") format("woff2"); font-weight: normal; font-style: italic; font-display: block; }
+  @font-face { font-family: "Phantom Sans"; src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Bold.woff2") format("woff2"); font-weight: bold; font-display: block; }
+
+  :root {
+    --sky: #5aaee8;
+    --paper: #f7fafc;
+    --line: #dde5ee;
+    --red: #ec3750;
+    --cherry: #b51f3a;
+    --blue: #338eda;
+    --blue-dark: #1f6fb5;
+    --green: #33d6a6;
+    --yellow: #f1c40f;
+    --dark: #17171d;
+    --muted: #546175;
+    --mono: "IBM Plex Mono", ui-monospace, Consolas, monospace;
+  }
+  @page { size: A4; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: #888; }
+  body {
+    font-family: "Phantom Sans", system-ui, sans-serif;
+    color: var(--dark);
+    font-size: 3.75mm;
+    line-height: 1.45;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .page {
+    position: relative;
+    width: 210mm;
+    height: 297mm;
+    overflow: hidden;
+    background: var(--paper);
+    page-break-after: always;
+    break-after: page;
+  }
+  .tight .section { margin-top: 5mm; }
+  .tight .lede { font-size: 4.3mm; }
+  .page:last-child { page-break-after: auto; break-after: auto; }
+
+  /* Sky pages */
+  .sky { background: var(--sky); }
+  .cloud { position: absolute; display: block; pointer-events: none; }
+  .flag { position: absolute; top: 0; left: 12mm; width: 44mm; z-index: 3; }
+
+  .white-title {
+    font-weight: bold;
+    color: #fff;
+    letter-spacing: -0.03em;
+    line-height: 0.88;
+    text-shadow: 0 0.06em 0 rgba(236, 55, 80, 0.5), 0 0.11em 0.2em rgba(236, 55, 80, 0.12);
+  }
+  .cherry { color: var(--cherry); }
+  .red { color: var(--red); }
+
+  /* Inside pages: a sky band across the top with the page title */
+  .band {
+    position: relative;
+    height: 44mm;
+    background: var(--sky);
+    overflow: hidden;
+    padding: 0 16mm;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-end;
+    padding-bottom: 8mm;
+  }
+  .band .kicker {
+    font-family: var(--mono);
+    font-size: 3.1mm;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    color: rgba(23, 23, 29, 0.6);
+    position: relative;
+    z-index: 2;
+  }
+  .band h2 {
+    font-size: 13mm;
+    position: relative;
+    z-index: 2;
+    margin-top: 1.5mm;
+  }
+  .band .cloud { opacity: 0.95; }
+  .band .mini-plane {
+    position: absolute;
+    right: 14mm;
+    top: 7mm;
+    width: 46mm;
+    transform: rotate(-8deg);
+    z-index: 2;
+  }
+
+  .body { padding: 9mm 16mm 0; }
+  .foot {
+    position: absolute;
+    left: 16mm;
+    right: 16mm;
+    bottom: 8mm;
+    display: flex;
+    justify-content: space-between;
+    font-family: var(--mono);
+    font-size: 2.7mm;
+    color: var(--muted);
+    border-top: 0.3mm solid var(--line);
+    padding-top: 2.5mm;
+  }
+
+  h3 {
+    font-size: 5.6mm;
+    line-height: 1.15;
+    letter-spacing: -0.01em;
+    margin-bottom: 2mm;
+  }
+  h4 { font-size: 4.1mm; margin-bottom: 1mm; }
+  p + p { margin-top: 2mm; }
+  .lede { font-size: 4.6mm; line-height: 1.4; }
+  .muted { color: var(--muted); }
+  .small { font-size: 3.2mm; }
+  ul.dots { list-style: none; }
+  ul.dots li { position: relative; padding-left: 4.5mm; margin-top: 1.3mm; }
+  ul.dots li::before {
+    content: "";
+    position: absolute;
+    left: 0.5mm;
+    top: 1.75mm;
+    width: 1.6mm;
+    height: 1.6mm;
+    background: var(--red);
+  }
+  ul.dots.blue li::before { background: var(--blue); }
+  ul.dots.dark li::before { background: var(--dark); }
+  b { font-weight: bold; }
+  code, .mono { font-family: var(--mono); font-size: 0.88em; }
+  code { background: #e8eef5; padding: 0.2mm 1mm; border-radius: 0.8mm; }
+
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 7mm; }
+  .grid3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: 5mm; }
+  .section { margin-top: 7mm; }
+
+  .card {
+    background: #fff;
+    border: 0.35mm solid var(--line);
+    border-radius: 3mm;
+    padding: 5mm;
+  }
+  .card.tinted { background: #eaf4fd; border-color: #cfe4f8; }
+  .card.warm { background: #fff6e0; border-color: #f4dfa6; }
+  .card.pink { background: #fdecef; border-color: #f7c9d1; }
+
+  .num {
+    font-family: var(--mono);
+    font-size: 7mm;
+    line-height: 1;
+    color: var(--muted);
+  }
+
+  .formula {
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 3.3mm;
+    white-space: nowrap;
+    background: var(--dark);
+    color: #fff;
+    border-radius: 2mm;
+    padding: 3mm 4mm;
+    margin: 2.5mm 0;
+  }
+  .formula .hl { color: #7fd0ff; }
+
+  table { width: 100%; border-collapse: collapse; }
+  th, td { text-align: left; padding: 1.8mm 2mm; border-bottom: 0.3mm solid var(--line); vertical-align: top; }
+  th { font-size: 3mm; font-family: var(--mono); font-weight: 600; color: var(--muted); letter-spacing: 0.04em; }
+  td.rate { font-family: var(--mono); font-weight: 600; font-size: 5mm; text-align: right; white-space: nowrap; }
+  .tier {
+    display: inline-block;
+    font-weight: bold;
+    font-size: 3.4mm;
+    padding: 0.6mm 2.4mm;
+    border-radius: 1.5mm;
+    white-space: nowrap;
+  }
+  .t1 { background: var(--green); color: var(--dark); }
+  .t2 { background: var(--yellow); color: var(--dark); }
+  .t3 { background: var(--red); color: #fff; }
+
+  .stat .v { font-size: 7mm; font-weight: bold; line-height: 1.05; letter-spacing: -0.01em; }
+  .stat .l { font-size: 3.1mm; color: var(--muted); margin-top: 1mm; }
+
+  .step-art { height: 34mm; display: flex; align-items: center; justify-content: center; background: rgba(31, 111, 181, 0.18); border-radius: 2.5mm; margin-bottom: 3mm; }
+  .step-art img { max-height: 31mm; max-width: 90%; }
+
+  ol.flight { list-style: none; counter-reset: s; }
+  ol.flight li { counter-increment: s; position: relative; padding-left: 9mm; margin-top: 2.6mm; }
+  ol.flight li::before {
+    content: counter(s, decimal-leading-zero);
+    position: absolute;
+    left: 0;
+    top: 0.2mm;
+    font-family: var(--mono);
+    font-weight: 600;
+    font-size: 3.4mm;
+    color: var(--red);
+  }
+
+  .quote {
+    border-left: 1.2mm solid var(--blue);
+    background: #fff;
+    padding: 3.5mm 4.5mm;
+    border-radius: 0 2mm 2mm 0;
+    font-size: 3.5mm;
+  }
+
+  .faq { columns: 2; column-gap: 8mm; }
+  .faq .q { break-inside: avoid; margin-bottom: 4.2mm; }
+  .faq .q h4 { font-size: 3.75mm; margin-bottom: 0.6mm; }
+  .faq .q p { font-size: 3.5mm; line-height: 1.42; color: #2c2f3a; }
+
+  .chip {
+    display: inline-block;
+    background: #fff;
+    border-radius: 99mm;
+    padding: 1.6mm 4mm;
+    font-weight: bold;
+    font-size: 3.8mm;
+    box-shadow: 0 0.8mm 0 rgba(23, 23, 29, 0.12);
+  }
+  .chip .red { color: var(--red); }
+
+  .cats .card { padding: 3mm 3.5mm; }
+  .photo { width: 100%; height: 34mm; object-fit: cover; border-radius: 2.5mm; display: block; }
+</style>
+</head>
+<body>
+
+<!-- ============ 1. COVER ============ -->
+<section class="page sky">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 10mm; left: 132mm; width: 92mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 70mm; left: -24mm; width: 70mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 116mm; left: 168mm; width: 58mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 200mm; left: -30mm; width: 80mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 214mm; left: 176mm; width: 54mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 268mm; left: 140mm; width: 96mm;">
+
+  <img class="flag" src="https://assets.hackclub.com/flag-orpheus-top.svg" alt="Hack Club">
+
+  <img src="art/biplane.png" alt="" style="position:absolute; top: 14mm; left: 50%; width: 150mm; transform: translateX(-46%) rotate(-7deg); z-index: 2;">
+
+  <div style="position:absolute; top: 112mm; left: 0; right: 0; text-align: center; z-index: 2;">
+    <div class="white-title" style="font-size: 46mm;">Throttle</div>
+    <p style="margin-top: 7mm; font-size: 10.5mm; font-weight: bold; line-height: 1.08; letter-spacing: -0.01em;">
+      Build anything that can fly.<br><span class="cherry">We fund it.</span>
+    </p>
+    <p style="margin-top: 3.5mm; font-size: 4.6mm; color: rgba(23,23,29,0.85);">A Hack Club You Ship, We Ship program for teens aged 13 to 18</p>
+    <div style="margin-top: 7mm; display: flex; gap: 3mm; justify-content: center;">
+      <span class="chip">Free parts grant</span>
+      <span class="chip">No cap on funding</span>
+      <span class="chip"><span class="red">Win prizes</span> too!</span>
+    </div>
+  </div>
+
+  <div style="position:absolute; left: 16mm; right: 16mm; bottom: 34mm; z-index: 2; display: flex; align-items: center; justify-content: center; gap: 6mm;">
+    <div style="background:#fff; border-radius: 3mm; padding: 3mm;"><img src="qr.svg" alt="" style="width: 26mm; display:block;"></div>
+    <div>
+      <div style="font-size: 6.4mm; font-weight: bold; line-height: 1.1;">The pilot's guide</div>
+      <div style="font-size: 4mm; color: rgba(23,23,29,0.85);">Everything you need to know, from first sketch to first flight.</div>
+      <div style="font-size: 4.2mm; font-weight: bold; color: var(--blue-dark); margin-top: 1mm;">throttle.hackclub.com</div>
+    </div>
+  </div>
+
+  <p style="position:absolute; left:0; right:0; bottom: 12mm; text-align:center; font-size: 13mm; font-weight: bold; letter-spacing: -0.015em; z-index: 2;">
+    Design<span class="red" style="margin: 0 3mm;">·</span>Build<span class="red" style="margin: 0 3mm;">·</span>Fly
+  </p>
+</section>
+
+<!-- ============ 2. WHAT IS THROTTLE ============ -->
+<section class="page">
+  <div class="band">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: -6mm; left: 92mm; width: 62mm;">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 22mm; left: 150mm; width: 52mm;">
+    <img class="mini-plane" src="art/biplane.png" alt="">
+    <div class="kicker">01 · WELCOME ABOARD</div>
+    <h2 class="white-title">What is Throttle?</h2>
+  </div>
+  <div class="body">
+    <p class="lede">You design an aircraft and log the hours you put into it. A reviewer checks the design, and if it holds up, <b>Throttle pays for your parts.</b> Then you build it, film it flying, and your build hours turn into <b>fuel you spend on prizes.</b></p>
+
+    <div class="grid3" style="grid-template-columns: repeat(4, 1fr); margin-top: 7mm;">
+      <div class="card stat"><div class="v">13–18</div><div class="l">Teens anywhere in the world</div></div>
+      <div class="card stat"><div class="v">$0</div><div class="l">Completely free to join</div></div>
+      <div class="card stat"><div class="v">No cap</div><div class="l">Grant grows with your hours</div></div>
+      <div class="card stat"><div class="v">2+ months</div><div class="l">Launched 14 Dec 2026</div></div>
+    </div>
+
+    <h3 style="margin-top: 9mm;">From sketch to first flight</h3>
+    <div class="grid3" style="margin-top: 3mm;">
+      <div>
+        <div class="step-art"><img src="art/journal-the-design.png" alt=""></div>
+        <div class="num">01</div>
+        <h4 style="margin-top: 2mm;">Design and journal</h4>
+        <p class="small">Design your aircraft. After every session, log what you did, a photo and how long it took.</p>
+      </div>
+      <div>
+        <div class="step-art"><img src="art/get-parts.png" alt=""></div>
+        <div class="num">02</div>
+        <h4 style="margin-top: 2mm;">Get funded</h4>
+        <p class="small">Submit the design. Once it's approved, you get a grant card to buy the parts. No paying upfront.</p>
+      </div>
+      <div>
+        <div class="step-art"><img src="art/build-and-fly.png" alt=""></div>
+        <div class="num">03</div>
+        <h4 style="margin-top: 2mm;">Build, fly, win prizes</h4>
+        <p class="small">Build it, keep journaling, and film it flying. Your build hours turn into fuel for prizes.</p>
+      </div>
+    </div>
+
+    <h3 style="margin-top: 8mm;">The full flight plan</h3>
+    <div class="grid2" style="gap: 8mm;">
+      <ol class="flight">
+        <li><b>Create your aircraft.</b> Name, category, one-line pitch, and a tier. Add your GitHub repo now or later.</li>
+        <li><b>Log your design hours.</b> Sketching, CAD, picking parts, sims and firmware all count.</li>
+        <li><b>Submit for Design Review.</b> You need a design entry, a repo, a <code>bom.csv</code>, and your weight, battery and motors.</li>
+        <li><b>Get the grant.</b> Approved design hours × your tier rate lands on an HCB card.</li>
+      </ol>
+      <ol class="flight" style="counter-reset: s 4;">
+        <li><b>Build it.</b> Order parts, build, test, crash, fix. Build hours count separately, so keep journaling.</li>
+        <li><b>Submit for Flight Review.</b> Send a video of the first real flight and a final photo.</li>
+        <li><b>Collect your fuel.</b> Your build hours become fuel, your aircraft is marked <b>Airborne</b>, and you can spend fuel on prizes.</li>
+      </ol>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>02</span></div>
+</section>
+
+<!-- ============ 3. MONEY, FUEL, PRIZES ============ -->
+<section class="page">
+  <div class="band">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: -4mm; left: 104mm; width: 60mm;">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 24mm; left: 160mm; width: 50mm;">
+    <img src="art/get-parts.png" alt="" style="position:absolute; right: 16mm; top: 5mm; height: 38mm; z-index: 2;">
+    <div class="kicker">02 · THE MONEY</div>
+    <h2 class="white-title">Grants, fuel &amp; prizes</h2>
+  </div>
+  <div class="body">
+    <div>
+      <h3>Pick your tier</h3>
+      <p class="muted">Your tier decides what each design hour is worth. Pick the one that honestly matches your build: a reviewer can move it up or down at Design Review.</p>
+      <table style="margin-top: 2mm;">
+        <tr><th>TIER</th><th>FOR</th><th>EXAMPLES</th><th style="text-align:right">RATE</th></tr>
+        <tr><td><span class="tier t1">Tier 1</span></td><td><b>Beginner</b></td><td class="small">Foamboard glider, simple micro-flyer</td><td class="rate">$5.00/h</td></tr>
+        <tr><td><span class="tier t2">Tier 2</span></td><td><b>Intermediate</b></td><td class="small">Custom RC plane, sub-250 g quad, indoor blimp, L1 rocket</td><td class="rate">$5.50/h</td></tr>
+        <tr><td><span class="tier t3">Tier 3</span></td><td><b>Advanced</b></td><td class="small">Custom flight controller PCB, autonomous or FPV system, complex propulsion</td><td class="rate">$6.00/h</td></tr>
+      </table>
+    </div>
+
+    <div class="grid2 section">
+      <div>
+        <h3>Your grant</h3>
+        <div class="formula">grant = <span class="hl">design hours</span> × tier rate</div>
+        <p>Only approved hours count, and there's <b>no cap</b>. 20 h of design on a Tier 2 build is <b>20 × $5.50 = $110</b>. It arrives on an <b>HCB card</b> you use like any other card to buy the parts on your BOM.</p>
+        <p class="small muted">If your parts cost more than the grant, you cover the difference. If they cost less, the rest goes to other parts.</p>
+      </div>
+      <div>
+        <h3>Fuel</h3>
+        <div class="formula">fuel = <span class="hl">build hours</span> × 10 × multiplier</div>
+        <p>Build hours don't add to your grant. They turn into fuel once your maiden flight is approved.</p>
+        <p style="margin-top: 2mm; white-space: nowrap;"><span class="tier t1">Tier 1</span> <span class="mono">×1.0</span> &nbsp; <span class="tier t2">Tier 2</span> <span class="mono">×1.1</span> &nbsp; <span class="tier t3">Tier 3</span> <span class="mono">×1.2</span></p>
+        <p class="small muted" style="margin-top: 2mm;">20 h of building at Tier 3 = 20 × 10 × 1.2 = <b>240 fuel</b>.</p>
+      </div>
+    </div>
+
+    <div class="card warm section" style="display:flex; gap: 5mm; align-items: center; padding: 4mm 5mm;">
+      <img src="art/fuel.webp" alt="" style="width: 18mm; mix-blend-mode: multiply;">
+      <div>
+        <h3 style="margin-bottom: 1mm;">You can win prizes too!</h3>
+        <p>Fuel is Throttle's currency. You spend it on prizes in the <b>Throttle shop, which is opening soon</b>. Want something in it? Add it to the shop suggestions in <b>#throttle</b> on Slack.</p>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Your bill of materials (<code>bom.csv</code>)</h3>
+      <div class="grid2" style="gap: 6mm;">
+        <div>
+          <p>Your shopping list for the build. Put a file called <code>bom.csv</code> in the <b>root of your public repo</b>. Four columns, prices in USD with no <code>$</code> sign:</p>
+          <div class="formula" style="font-size: 3.2mm; font-weight: 400; line-height: 1.5;">part,qty,unit_price,link<br>RATE 1505 4300kV motor,4,7.19,https://…<br>HQProp T3x3x3 props,1,1.88,https://…</div>
+        </div>
+        <ul class="dots blue small" style="margin-top: 0;">
+          <li>Reviewers check that the parts match the design and nothing is out of scope.</li>
+          <li>A radio transmitter can go on it if your budget allows.</li>
+          <li>Already own a part? List it at its real price with a note.</li>
+          <li>Only include tools you actually need for this build.</li>
+          <li>Keep an eye on weight: a plane that comes out too heavy won't fly.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>03</span></div>
+</section>
+
+<!-- ============ 4. WHAT CAN YOU BUILD ============ -->
+<section class="page">
+  <div class="band">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 18mm; left: 96mm; width: 56mm;">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: -8mm; left: 150mm; width: 66mm;">
+    <img class="mini-plane" src="art/biplane.png" alt="" style="width: 40mm; top: 10mm;">
+    <div class="kicker">03 · THE HANGAR</div>
+    <h2 class="white-title">What can you build?</h2>
+  </div>
+  <div class="body">
+    <p class="lede"><b>Anything that leaves the ground.</b> If it flies and you designed it, it counts.</p>
+
+    <div class="grid2 cats" style="grid-template-columns: repeat(4, 1fr); gap: 3mm; margin-top: 4mm;">
+      <div class="card"><h4>Drones</h4><p class="small muted">Quads, hexes, FPV, VTOL</p></div>
+      <div class="card"><h4>RC planes</h4><p class="small muted">Foamies, warbirds, flying wings</p></div>
+      <div class="card"><h4>Gliders</h4><p class="small muted">Hand-launch, slope, sailplanes</p></div>
+      <div class="card"><h4>Helicopters</h4><p class="small muted">Coaxial, single rotor, autogyros</p></div>
+      <div class="card"><h4>Rockets</h4><p class="small muted">Low-power, and L1 with certification</p></div>
+      <div class="card"><h4>Blimps</h4><p class="small muted">Indoor airships, balloons, balloon satellites</p></div>
+      <div class="card"><h4>Ornithopters</h4><p class="small muted">Flapping-wing flyers</p></div>
+      <div class="card"><h4>Something new</h4><p class="small muted">Anything nobody's tried yet</p></div>
+    </div>
+
+    <div class="grid2 section">
+      <div>
+        <h3>Never built one before?</h3>
+        <p>Perfect. Plenty of people start with a <b>foamboard plane</b> and a hot glue gun, or a <b>simple ESP32 drone</b>. Foamboard survives crashes much better than 3D-printed parts. Pick Tier 1 and ask in #throttle-help when you get stuck.</p>
+      </div>
+      <div>
+        <h3>Already flying?</h3>
+        <p>Go for a custom RC plane, a sub-250 g quad, a VTOL, or design your own flight controller or ESC for a Tier 3 build. Every project still has to be <b>built and flown</b>: Design Review funds the parts, and the flight earns your fuel.</p>
+      </div>
+    </div>
+
+    <div class="grid2 section">
+      <div class="card tinted">
+        <h3>Your design has to be yours</h3>
+        <ul class="dots blue">
+          <li><b>Off-the-shelf parts are fine:</b> motors, ESCs, flight controllers, radios. You don't have to design your own ESC.</li>
+          <li><b>Plans and tutorials are fine as a starting point.</b> Change something and write down what in your journal.</li>
+          <li><b>Open-source designs</b> can inspire you, but add your own twist: new parts, new features, a better design.</li>
+        </ul>
+      </div>
+      <div class="card pink">
+        <h3>What doesn't count</h3>
+        <ul class="dots">
+          <li>Ready-to-fly kits you only assembled</li>
+          <li>Copied designs</li>
+          <li>Weapons and payload drops</li>
+          <li>Anything that carries a person</li>
+          <li>Anything illegal</li>
+          <li>A project already funded by another Hack Club program (no double-dipping)</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="card section" style="display:flex; gap: 6mm; padding: 4mm 5mm;">
+      <div style="flex: 0 0 30mm;"><h3 style="margin:0;">Using AI</h3></div>
+      <p>AI can help with ideas or editing, but you're expected to build most of it yourself. <b>AI-generated content is not allowed in the project itself</b>, including graphics, images and your journal. Generated journal entries can get a submission rejected.</p>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>04</span></div>
+</section>
+
+<!-- ============ 5. JOURNALING ============ -->
+<section class="page">
+  <div class="band">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 16mm; left: 100mm; width: 58mm;">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: -10mm; left: 168mm; width: 60mm;">
+    <img src="art/journal-the-design.png" alt="" style="position:absolute; right: 14mm; top: 2mm; height: 42mm; z-index: 2;">
+    <div class="kicker">04 · THE FLIGHT LOG</div>
+    <h2 class="white-title">Journal your hours</h2>
+  </div>
+  <div class="body">
+    <p class="lede">Your journal is how a reviewer knows what you actually did, and that's how your hours get approved. Write an entry when you finish a session, while you still remember what went wrong.</p>
+
+    <div class="grid2 section">
+      <div>
+        <h3>What goes in an entry</h3>
+        <ul class="dots">
+          <li><b>What you did, with specifics.</b> "Cut the wing ribs and glued the spar" beats "worked on the wing".</li>
+          <li><b>What broke or surprised you.</b> A failed print, the wrong motor, a CG way off. Reviewers love this part.</li>
+          <li><b>One line on what's next.</b></li>
+          <li><b>A real photo.</b> Your desk, your CAD window, a half-glued fuselage. Messy is fine.</li>
+          <li><b>The time you actually worked.</b> The two hours the printer ran while you ate dinner don't count.</li>
+          <li><b>If you flew it:</b> the weather, how long it stayed up, what went wrong and what you changed.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>An entry that works</h3>
+        <div class="quote">
+          <b>Wing v2: ribs and spar (2 h 15 m)</b><br><br>
+          Cut 14 ribs from 3 mm depron using the template from my CAD. The first four came out uneven because my blade was dull, so I swapped it and redid them. Glued the carbon spar in with foam-safe CA.<br><br>
+          The wing is about 8 g heavier than I planned. Probably the glue. Next time I'll use less.<br><br>
+          Next: cover the wing and check the CG with the battery in.<br>
+          <span class="muted"><i>(photo: ribs laid out on the cutting mat)</i></span>
+        </div>
+        <p class="small muted" style="margin-top: 2mm;">That's under 100 words. Nobody needs an essay.</p>
+      </div>
+    </div>
+
+    <div class="grid2 section">
+      <div class="card tinted">
+        <h3>Journal or Lapse?</h3>
+        <p><b>You can do both.</b> Write journal entries, record your sessions with <b>Lapse</b>, or combine them. A timelapse is the best proof your hours are real, so lapsing your work helps you avoid having hours cut.</p>
+        <p class="small muted">Design hours and build hours are logged separately: design hours become your grant, build hours become your fuel.</p>
+      </div>
+      <div class="card pink">
+        <h3>What gets hours cut</h3>
+        <ul class="dots">
+          <li><b>Padded time.</b> Five hours for "watched a video about props" won't fly.</li>
+          <li><b>No photos.</b> With nothing to show, it's hard to believe the work happened.</li>
+          <li><b>AI-written entries or images.</b> Short and rough in your own words is fine.</li>
+          <li><b>Copy-pasted entries.</b> The same text three times isn't three sessions.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>05</span></div>
+</section>
+
+<!-- ============ 6. SUBMITTING ============ -->
+<section class="page">
+  <div class="band">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: -6mm; left: 98mm; width: 64mm;">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 22mm; left: 156mm; width: 54mm;">
+    <img class="mini-plane" src="art/biplane.png" alt="">
+    <div class="kicker">05 · CLEARED FOR REVIEW</div>
+    <h2 class="white-title">Two reviews</h2>
+  </div>
+  <div class="body">
+    <p class="lede">You send in two things: first a design, then a flight. A reviewer reads everything you attach, so the easier you make it, the faster it comes back.</p>
+
+    <div class="grid2 section">
+      <div class="card">
+        <div class="num">01</div>
+        <h3 style="margin-top: 2mm;">Design Review <span class="muted" style="font-weight: normal; font-size: 4mm;">pays for your parts</span></h3>
+        <h4 style="margin-top: 2mm;">The Submit button needs</h4>
+        <ul class="dots">
+          <li>at least one design journal entry</li>
+          <li>your public GitHub repo on the project</li>
+          <li>a <code>bom.csv</code> in the repo root</li>
+          <li>the estimated weight, battery and motors</li>
+        </ul>
+        <h4 style="margin-top: 3mm;">The reviewer checks</h4>
+        <ul class="dots dark">
+          <li>hours that look real, with photos and honest times</li>
+          <li>BOM parts that match the design</li>
+          <li>a tier that fits the build</li>
+          <li>a design that's yours</li>
+        </ul>
+      </div>
+      <div class="card">
+        <div class="num">02</div>
+        <h3 style="margin-top: 2mm;">Flight Review <span class="muted" style="font-weight: normal; font-size: 4mm;">earns your fuel</span></h3>
+        <h4 style="margin-top: 2mm;">You send</h4>
+        <ul class="dots">
+          <li>a video of the first real flight</li>
+          <li>a final photo of the finished aircraft</li>
+          <li>a short note on what you learned</li>
+        </ul>
+        <h4 style="margin-top: 3mm;">Filming tips</h4>
+        <ul class="dots dark">
+          <li>Film from the aircraft on the ground to the landing.</li>
+          <li>Show it before launch, so the reviewer sees it's the one in your journal.</li>
+          <li>Ask a friend to film so you can watch the plane.</li>
+          <li>One good flight is enough. Crashes before it don't count against you.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="section">
+      <h3>Ship a repo someone else could build from</h3>
+      <p>Throttle projects are open source: anyone should be able to recreate yours from your README and repo. It doesn't need to be polished, but the best ones have:</p>
+      <div class="grid3" style="grid-template-columns: repeat(5, 1fr); gap: 3mm; margin-top: 3mm;">
+        <div class="card small"><b>README</b><br>what it is and why you made it</div>
+        <div class="card small"><b>A render</b><br>or CAD screenshot of the whole aircraft</div>
+        <div class="card small"><b>CAD files</b><br>like <code>.step</code>, plus any firmware</div>
+        <div class="card small"><b>Wiring diagram</b><br>if you wired anything by hand</div>
+        <div class="card small"><b>bom.csv</b><br>linked from the README</div>
+      </div>
+    </div>
+
+    <div class="grid2 section">
+      <div>
+        <h3>Sent back isn't a no</h3>
+        <p>The feedback says what to fix: usually a missing photo, hours that look padded, or a BOM that doesn't match the design. Fix it and resubmit; your journal stays open while you do. Only <b>Rejected</b> is final.</p>
+      </div>
+      <div>
+        <h3>How long do reviews take?</h3>
+        <p>We aim for <b>under a week</b>, but reviewers are volunteers, so there's no guarantee. Waiting more than 2 weeks? Tell us in #throttle-help in case there's a bug.</p>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>06</span></div>
+</section>
+
+<!-- ============ 7. SAFETY ============ -->
+<section class="page tight">
+  <div class="band">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 18mm; left: 96mm; width: 58mm;">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: -8mm; left: 152mm; width: 64mm;">
+    <img src="art/build-and-fly.png" alt="" style="position:absolute; right: 16mm; top: 4mm; height: 39mm; z-index: 2;">
+    <div class="kicker">06 · PRE-FLIGHT CHECK</div>
+    <h2 class="white-title">Fly safe</h2>
+  </div>
+  <div class="body">
+    <p class="lede">A crashing aircraft can hurt someone, and a damaged LiPo can start a fire. Reviewers check your design and your flight video against these rules, so read them before you build.</p>
+
+    <div class="grid2 section">
+      <div>
+        <h3>LiPo batteries</h3>
+        <ul class="dots">
+          <li>Charge in a LiPo bag or a metal box, on a surface that won't burn.</li>
+          <li>Stay with a battery the whole time it charges. Never charge overnight.</li>
+          <li>Use a balance charger set to the right cell count.</li>
+          <li>Puffy, dented or hot? Stop using it, discharge it and recycle it properly.</li>
+          <li>Store at about 3.8 V per cell, not full.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Props</h3>
+        <ul class="dots">
+          <li><b>Take the props off</b> whenever it's powered on the bench: flashing firmware, testing motors, setting up the radio.</li>
+          <li>Keep hands, hair and sleeves out of the prop arc. Wear eye protection when testing.</li>
+          <li>Arm only when you're ready to fly and everyone is behind you.</li>
+          <li>Replace cracked or chipped props. They can shatter.</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2 section">
+      <div>
+        <h3>Where you fly</h3>
+        <ul class="dots">
+          <li>An open field with nobody around. A flying club field is even better.</li>
+          <li>Check the weather. No first flights in strong wind.</li>
+          <li>Set a failsafe that cuts the throttle if the radio link drops, and test it with props off.</li>
+          <li>Do a range check and a control check before every flight.</li>
+          <li>Bring a friend to spot for you and film.</li>
+        </ul>
+      </div>
+      <div>
+        <h3>Local rules</h3>
+        <p>Every country has its own rules: the FAA in the US, or your country's aviation authority elsewhere.</p>
+        <ul class="dots">
+          <li>Many places require you to <b>register anything over 250 g</b>.</li>
+          <li>Most have height limits (often around 120 m / 400 ft) and keep-out zones.</li>
+          <li>Some require a short online safety test first (in the US, TRUST).</li>
+        </ul>
+      </div>
+    </div>
+
+    <div class="grid2 section">
+      <div class="card pink">
+        <h3>Never fly over</h3>
+        <ul class="dots">
+          <li><b>People</b>, including friends and crowds, even for a few seconds</li>
+          <li><b>Roads</b> or parked cars</li>
+          <li><b>Airports</b> or helipads, or anywhere near them</li>
+        </ul>
+        <p class="small" style="margin-top: 4mm;">Not sure if something's safe or legal where you are? Ask in <b>#throttle-help</b> before you fly.</p>
+      </div>
+      <div class="card warm">
+        <h3>Rockets</h3>
+        <ul class="dots">
+          <li>Certified motors from a real supplier only. No homemade motors or propellant.</li>
+          <li>L1 rockets are allowed (Tier 2) with your country's certification.</li>
+          <li>An adult supervises every launch, from a proper pad with an electrical launch system.</li>
+          <li>Keep the distance on the motor packaging, away from buildings and dry grass.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>07</span></div>
+</section>
+
+<!-- ============ 8. FAQ ============ -->
+<section class="page">
+  <div class="band">
+    <img class="cloud" src="art/cloud-a.webp" alt="" style="top: -6mm; left: 92mm; width: 60mm;">
+    <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 22mm; left: 150mm; width: 56mm;">
+    <img class="mini-plane" src="art/biplane.png" alt="">
+    <div class="kicker">07 · ASKED IN #THROTTLE</div>
+    <h2 class="white-title">Questions</h2>
+  </div>
+  <div class="body" style="padding-top: 8mm;">
+    <div class="faq">
+      <div class="q"><h4>Who can join?</h4><p>Teens aged 13 to 18, anywhere in the world. You need to be under 19 when you submit, and it's one Hack Club account per person.</p></div>
+      <div class="q"><h4>Is it really free?</h4><p>Yes, 100%. We fund your parts, so there's nothing to pay upfront.</p></div>
+      <div class="q"><h4>Do I need experience?</h4><p>No. Start with a foamboard plane or a simple ESP32 drone at Tier 1, and ask in #throttle-help whenever you're stuck.</p></div>
+      <div class="q"><h4>How long does Throttle run?</h4><p>It launched on 14 December 2026 and runs for at least two months, with a possible extension if it goes well.</p></div>
+      <div class="q"><h4>How much funding can I get?</h4><p>There's no limit. It's your approved design hours × your tier rate: 20 hours at Tier 2 is $110.</p></div>
+      <div class="q"><h4>Is it hours-based or quality-based?</h4><p>Hours-based. Your grant comes from approved design hours and your fuel from approved build hours. Reviewers check that the hours are real and the tier fits.</p></div>
+      <div class="q"><h4>Can I win prizes?</h4><p>Yes! Build hours become fuel, which you spend on prizes in the Throttle shop. The shop opens soon.</p></div>
+      <div class="q"><h4>Can my grant buy a transmitter?</h4><p>Yes, a radio can go on your BOM if your budget allows for it.</p></div>
+      <div class="q"><h4>Do I have to design my own ESC or flight controller?</h4><p>No. Off-the-shelf motors, ESCs and flight controllers are fine. Designing your own flight controller makes it a Tier 3 build.</p></div>
+      <div class="q"><h4>Can I build a plane from someone else's plans?</h4><p>As a starting point, yes. The design still has to be yours, so change something and log what. A kit you only assembled doesn't count.</p></div>
+      <div class="q"><h4>Can I use parts I already own?</h4><p>Yes. List them on your BOM at their real price with a note. Your grant covers what you still need to buy.</p></div>
+      <div class="q"><h4>Does it have to actually fly?</h4><p>Yes. Design Review funds the parts, but every project is expected to be built and flown. The flight video is what earns your fuel.</p></div>
+      <div class="q"><h4>What if it crashes?</h4><p>Rebuild it and log the repair. You only need one good flight on video, and it doesn't have to be the first.</p></div>
+      <div class="q"><h4>Do balloon satellites and rockets count?</h4><p>Yes. Balloon satellites count, and an L1 rocket is Tier 2. See the rocket safety rules.</p></div>
+      <div class="q"><h4>Can I bring a project from another program?</h4><p>A project can only be funded once, so no double-dipping across Hack Club programs.</p></div>
+      <div class="q"><h4>What do I need to ship?</h4><p>An open-source project: a public repo with a README, CAD files, a <code>bom.csv</code>, your journal, and a video of the maiden flight.</p></div>
+      <div class="q"><h4>What does signing in collect?</h4><p>You sign in with Hack Club Auth. Throttle only uses your name and email from it.</p></div>
+      <div class="q"><h4>I have more questions!</h4><p>Ask in <b>#throttle-help</b>, or hang out with other builders in <b>#throttle</b> on the Hack Club Slack.</p></div>
+    </div>
+  </div>
+  <div class="foot"><span>Throttle · the pilot's guide</span><span>08</span></div>
+</section>
+
+<!-- ============ 9. BACK COVER ============ -->
+<section class="page sky">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 4mm; left: 140mm; width: 84mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 128mm; left: -26mm; width: 64mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 222mm; left: 170mm; width: 60mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 262mm; left: -22mm; width: 86mm;">
+
+  <div style="position: relative; z-index: 2; padding: 22mm 16mm 0;">
+    <div class="kicker" style="font-family: var(--mono); font-weight: 600; font-size: 3.1mm; letter-spacing: 0.08em; color: rgba(23,23,29,0.6);">08 · ALREADY AIRBORNE</div>
+    <h2 class="white-title" style="font-size: 13mm; margin-top: 1.5mm;">Built by teens like you</h2>
+
+    <div class="grid3" style="margin-top: 8mm;">
+      <div class="card" style="padding: 3mm;">
+        <img class="photo" src="art/foam-biplane.jpg" alt="">
+        <h4 style="margin-top: 3mm;">Foam biplane</h4>
+        <p class="small muted">By Mantra, India. Hand-launched on a school field, it climbs out and flies laps over the trees.</p>
+      </div>
+      <div class="card" style="padding: 3mm;">
+        <img class="photo" src="art/merlyn435-flight.jpg" alt="">
+        <h4 style="margin-top: 3mm;">Merlyn435 FPV drone</h4>
+        <p class="small muted">By Anson. A 20 mm flight controller and ESC designed from scratch, flying in a 3-inch quad.</p>
+      </div>
+      <div class="card" style="padding: 3mm;">
+        <img class="photo" src="art/diy-fpv-drone.jpg" alt="">
+        <h4 style="margin-top: 3mm;">DIY FPV drone</h4>
+        <p class="small muted">By David Toman. Built at a hackathon with 3D-printed parts and a few redone solder joints. It flies.</p>
+      </div>
+    </div>
+  </div>
+
+  <img src="art/biplane.png" alt="" style="position:absolute; top: 132mm; left: 50%; width: 92mm; transform: translateX(-50%) rotate(-7deg); z-index: 2;">
+
+  <div style="position:absolute; left: 16mm; right: 16mm; top: 196mm; z-index: 2; text-align: center;">
+    <div class="white-title" style="font-size: 15mm;">Ready for takeoff?</div>
+    <div style="margin: 7mm auto 0; display: inline-flex; gap: 7mm; align-items: center; background: #fff; border-radius: 4mm; padding: 5mm 7mm 5mm 5mm; box-shadow: 0 1.2mm 0 rgba(23,23,29,0.12); text-align: left;">
+      <img src="qr.svg" alt="" style="width: 34mm; display: block;">
+      <ol class="flight" style="margin-top: -2mm;">
+        <li><b>Scan the code</b> or go to <b style="color: var(--blue-dark);">throttle.hackclub.com</b></li>
+        <li><b>Sign in</b> with your Hack Club account</li>
+        <li><b>Create your aircraft</b> and log your first session</li>
+      </ol>
+    </div>
+    <p style="margin-top: 6mm; font-size: 4.2mm;">Questions? <b>#throttle-help</b> · Show off your builds: <b>#throttle</b> · on the Hack Club Slack</p>
+  </div>
+
+  <p style="position:absolute; left:0; right:0; bottom: 10mm; text-align:center; font-size: 3mm; color: rgba(23,23,29,0.7); z-index: 2;">
+    Throttle is a program by Hack Club, a 501(c)(3) nonprofit (EIN: 81-2908499) and network of technical teenagers.
+  </p>
+</section>
+
+</body>
+</html>

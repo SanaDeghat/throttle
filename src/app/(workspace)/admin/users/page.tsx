@@ -14,6 +14,7 @@ import {
   theadRow,
 } from "@/components/admin/AdminUI";
 import { RoleSelect } from "@/components/admin/RoleSelect";
+import { IdvPill, NewMemberPill } from "@/components/ui/Pill";
 import { Fuel } from "@/components/ui/Fuel";
 import { cx } from "@/components/ui/cx";
 import { listUsers, parsePage, parseQuery, type AdminUserRow } from "@/lib/admin";
@@ -114,6 +115,7 @@ function UsersTable({
                   {u.displayName}
                   {u.id === viewerId && <span className="font-normal text-hc-muted"> (you)</span>}
                 </span>
+                <IdvPill status={u.idvStatus} /> <NewMemberPill isNew={u.newToHackClub} />
                 <span className="block truncate text-xs text-hc-muted">Legal name: {u.legalName}</span>
               </td>
               <td className={cx(td, "max-w-60 truncate font-mono text-xs")}>{u.email}</td>

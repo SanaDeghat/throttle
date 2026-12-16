@@ -1,7 +1,8 @@
 import "server-only";
 import { eq, type SQL } from "drizzle-orm";
 import { getDb } from "@/lib/db";
-import { users, type User } from "@/lib/db/schema";
+import { users, type IdvStatus, type User } from "@/lib/db/schema";
+import { fetchIdvStatus } from "@/lib/auth/idv";
 import { slackDisplayName } from "@/lib/slack";
 
 type Role = User["role"];
@@ -16,6 +17,7 @@ export type SignInProfile = {
   givenName?: string | null;
   /** Forces the display name (dev shortcut only). Otherwise pickDisplayName decides. */
   displayName?: string | null;
+  idvStatus?: IdvStatus | null;
   hcaId?: string | null;
   slackId?: string | null;
   avatarUrl?: string | null;
@@ -84,11 +86,14 @@ export async function upsertUser(profile: SignInProfile): Promise<User> {
   const existing = byHca ?? (await findUser(eq(users.email, email)));
   const displayName = await pickDisplayName(profile, email, existing);
 
+  const idv = profile.idvStatus == null ? {} : { idvStatus: profile.idvStatus, idvCheckedAt: new Date() };
+
   if (existing) {
     const [updated] = await db
       .update(users)
       .set({
         displayName,
+        ...idv,
         // Only overwrite with values the provider actually sent.
         ...(profile.name ? { name: profile.name } : {}),
         ...(profile.hcaId ? { hcaId: profile.hcaId } : {}),
@@ -101,7 +106,17 @@ export async function upsertUser(profile: SignInProfile): Promise<User> {
     return updated;
   }
 
+  // Someone already ID-verified before their first Throttle sign-in did it for
+  // another program, so they're an existing Hack Clubber. Over-18 still means
+  // their documents were approved earlier.
+  const statusAtJoin =
+    profile.idvStatus ?? (profile.hcaId ? await fetchIdvStatus({ hcaId: profile.hcaId, email }) : null);
+  const newToHackClub =
+    statusAtJoin == null ? null : statusAtJoin !== "verified" && statusAtJoin !== "over_18";
+
   const values = {
+    ...idv,
+    newToHackClub,
     email,
     name: profile.name || email.split("@")[0],
     displayName,
@@ -114,7 +129,7 @@ export async function upsertUser(profile: SignInProfile): Promise<User> {
   const [created] = await db
     .insert(users)
     .values(values)
-    .onConflictDoUpdate({ target: users.email, set: { email } })
+    .onConflictDoUpdate({ target: users.email, set: { email, ...idv } })
     .returning();
   return created;
 }

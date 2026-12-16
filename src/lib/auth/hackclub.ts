@@ -53,7 +53,7 @@ export function redirectUri(): string {
   return `${appUrl()}/api/auth/callback`;
 }
 
-function issuer(): string {
+export function issuer(): string {
   return trimSlash(process.env.HCA_ISSUER || "https://auth.hackclub.com");
 }
 
@@ -105,7 +105,21 @@ const claimsSchema = z.object({
   given_name: z.string().nullish(),
   picture: z.string().nullish(),
   slack_id: z.string().nullish(),
+  verification_status: z.enum(["needs_submission", "pending", "verified", "ineligible"]).nullish(),
+  ysws_eligible: z.boolean().nullish(),
 });
+
+function claimStatus(claims: z.infer<typeof claimsSchema>): SignInProfile["idvStatus"] {
+  switch (claims.verification_status) {
+    case "verified":
+      if (claims.ysws_eligible == null) return undefined;
+      return claims.ysws_eligible ? "verified" : "over_18";
+    case "ineligible":
+      return "rejected";
+    default:
+      return claims.verification_status ?? undefined;
+  }
+}
 
 /** Trades an authorization code for the user's profile claims. */
 export async function exchangeCode(
@@ -165,6 +179,7 @@ export async function exchangeCode(
     nickname: claims.nickname,
     givenName: claims.given_name,
     hcaId: claims.sub,
+    idvStatus: claimStatus(claims),
     avatarUrl: claims.picture,
     slackId: claims.slack_id,
   };

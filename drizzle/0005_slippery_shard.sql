@@ -1,0 +1,1 @@
+ALTER TABLE "users" ADD COLUMN "new_to_hack_club" boolean;

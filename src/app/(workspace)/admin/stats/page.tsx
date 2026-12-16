@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { FilterTabs, PageTitle, panel, td, th, theadRow } from "@/components/admin/AdminUI";
 import { OutcomeBar, ShareChart } from "@/components/admin/StatsCharts";
+import { StatsTabs } from "@/components/admin/StatsTabs";
 import { Stat } from "@/components/ui/Stat";
 import { requireAdmin } from "@/lib/auth/session";
 import { formatDate, formatDuration } from "@/lib/format";
@@ -56,6 +57,7 @@ async function Stats({ searchParams }: Props) {
       <PageTitle title="Stats">
         <span className="text-sm text-hc-muted">Daily counts reset at midnight UTC</span>
       </PageTitle>
+      <StatsTabs current="program" />
       <Metrics values={{
         "Connected accounts": accounts.total,
         "Online · last 5 min": presence.online,

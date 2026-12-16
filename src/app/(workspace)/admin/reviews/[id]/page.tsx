@@ -5,7 +5,7 @@ import { BomPanel, BomSkeleton } from "@/components/project/BomPanel";
 import { ClaimOnOpen } from "@/components/review/ClaimOnOpen";
 import { HistoryPanel, JournalPanel, SubmissionPanel } from "@/components/review/ReviewPanels";
 import { ReviewWorkspace } from "@/components/review/ReviewWorkspace";
-import { SubmissionPill } from "@/components/ui/Pill";
+import { IdvPill, NewMemberPill, SubmissionPill } from "@/components/ui/Pill";
 import { requireReviewer } from "@/lib/auth/session";
 import { formatDuration } from "@/lib/format";
 import { parseRepoUrl, repoWebUrl } from "@/lib/github";
@@ -72,6 +72,7 @@ async function Review({ params }: Props) {
         title={project.title}
         makerName={owner.name}
         makerEmail={adminEmail}
+        makerIdv={<><IdvPill status={owner.idvStatus} /><NewMemberPill isNew={owner.newToHackClub} /></>}
         waiting={pending ? `waiting ${formatDuration(detail.waitingSeconds)}` : "decided"}
         repoUrl={repo ? repoWebUrl(repo) : null}
         queueHref={queueHref}

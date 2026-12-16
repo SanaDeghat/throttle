@@ -10,6 +10,7 @@ import {
   reviews,
   submissions,
   users,
+  type IdvStatus,
   type LogEntry,
   type Project,
   type Review,
@@ -220,7 +221,7 @@ export type AuditRow = {
 export type ReviewDetail = {
   submission: Submission;
   project: Project;
-  owner: { id: string; name: string; email: string };
+  owner: { id: string; name: string; email: string; idvStatus: IdvStatus | null; newToHackClub: boolean | null };
   waitingSeconds: number;
   /** Fresh claim by anyone (including the viewer), else null. */
   claim: Claim | null;
@@ -239,7 +240,7 @@ export async function getReviewDetail(submissionId: string, includeAudit: boolea
       submission: submissions,
       project: projects,
       // Display name only; the review page never shows the legal name.
-      owner: { id: owner.id, name: displayNameSql<string>(owner), email: owner.email },
+      owner: { id: owner.id, name: displayNameSql<string>(owner), email: owner.email, idvStatus: owner.idvStatus, newToHackClub: owner.newToHackClub },
       waitingSeconds: secondsSince(submissions.createdAt),
       claimerName: displayNameSql<string | null>(claimer),
       claimAgeSeconds: secondsSince(submissions.claimedAt),

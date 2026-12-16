@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { and, eq, inArray } from "drizzle-orm";
 import { z } from "zod";
 import { logAudit } from "@/lib/audit";
+import { idvMessage, isIdvVerified, refreshIdv } from "@/lib/auth/idv";
 import { requireUser } from "@/lib/auth/session";
 import { getDb } from "@/lib/db";
 import {
@@ -125,6 +126,9 @@ export async function submitDesign(_prev: SubmitState, formData: FormData): Prom
   });
   if (!parsed.success) return { fieldErrors: fieldErrorsFrom(parsed.error) };
 
+  const idv = await refreshIdv(user);
+  if (!isIdvVerified(idv.status)) return { error: idvMessage(idv.status, idv.fresh) };
+
   const own = await loadOwnProject(projectId, user.id);
   if (!own || !SUBMIT_FROM.design.includes(own.project.status)) {
     return { error: "This aircraft can't go to Design Review right now." };
@@ -173,6 +177,7 @@ export async function submitDesign(_prev: SubmitState, formData: FormData): Prom
   }
 
   await logAudit(user.id, "submission.create", "submission", submissionId, {
+    idv: idv.status,
     projectId: project.id,
     kind: "design",
     tier,
@@ -228,6 +233,9 @@ export async function submitFlight(_prev: SubmitState, formData: FormData): Prom
 
   if (Object.keys(fieldErrors).length > 0 || !videoUrl) return { fieldErrors };
 
+  const idv = await refreshIdv(user);
+  if (!isIdvVerified(idv.status)) return { error: idvMessage(idv.status, idv.fresh) };
+
   const own = await loadOwnProject(projectId, user.id);
   if (!own || !SUBMIT_FROM.flight.includes(own.project.status)) {
     return { error: "This aircraft can't go to Flight Review right now." };
@@ -261,6 +269,7 @@ export async function submitFlight(_prev: SubmitState, formData: FormData): Prom
   }
 
   await logAudit(user.id, "submission.create", "submission", submissionId, {
+    idv: idv.status,
     projectId: project.id,
     kind: "flight",
     buildMinutes: checks.minutes,

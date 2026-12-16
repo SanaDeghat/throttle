@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Throttle poster (US Letter)</title>
+<style>
+  @font-face { font-family: "Phantom Sans"; src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Regular.woff2") format("woff2"); font-weight: normal; font-display: block; }
+  @font-face { font-family: "Phantom Sans"; src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Bold.woff2") format("woff2"); font-weight: bold; font-display: block; }
+
+  /* ?v=color (default) or ?v=bw, and ?qr=blank (default, for Pyramid) or ?qr=site */
+  :root {
+    --sky: #5aaee8;
+    --red: #ec3750;
+    --cherry: #b51f3a;
+    --dark: #17171d;
+    --left: #ffe7a3;
+    --right: #fbd3da;
+    --bottom: #f7fafc;
+    --ink: var(--dark);
+  }
+  @page { size: 8.5in 11in; margin: 0; }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    width: 8.5in;
+    height: 11in;
+    overflow: hidden;
+    font-family: "Phantom Sans", system-ui, sans-serif;
+    color: var(--ink);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+  .sheet { position: relative; width: 100%; height: 100%; overflow: hidden; background: var(--sky); }
+  .cloud { position: absolute; display: block; }
+
+  .flag { position: absolute; top: 0; left: 9mm; width: 40mm; z-index: 4; }
+  .plane {
+    position: absolute;
+    top: 12mm;
+    left: 50%;
+    width: 128mm;
+    transform: translateX(-46%) rotate(-7deg);
+    z-index: 3;
+  }
+  .title {
+    position: absolute;
+    top: 92mm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 3;
+  }
+  .title h1 {
+    font-size: 40mm;
+    line-height: 0.86;
+    font-weight: bold;
+    letter-spacing: -0.03em;
+    color: #fff;
+    text-shadow: 0 1.2mm 0 rgba(236, 55, 80, 0.5), 0 2.4mm 5mm rgba(236, 55, 80, 0.12);
+  }
+  .title .age {
+    margin-top: 3mm;
+    font-size: 5.2mm;
+    font-weight: bold;
+  }
+
+  /* The three Throttle mascots sit on the seam between sky and panels. */
+  .crew {
+    position: absolute;
+    top: 134mm;
+    left: 10mm;
+    right: 10mm;
+    height: 40mm;
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
+    z-index: 3;
+  }
+  .crew img { height: 38mm; }
+  .crew img:nth-child(2) { height: 40mm; }
+
+  .panels {
+    position: absolute;
+    top: 168mm;
+    left: 0;
+    right: 0;
+    height: 52mm;
+  }
+  .panel {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    display: flex;
+    align-items: center;
+    padding: 0 12mm;
+    font-weight: bold;
+    font-size: 11.5mm;
+    line-height: 1.02;
+    letter-spacing: -0.015em;
+  }
+  .panel.l {
+    left: 0;
+    width: 60%;
+    background: var(--left);
+    clip-path: polygon(0 0, 100% 0, 80% 100%, 0 100%);
+    color: var(--dark);
+  }
+  .panel.r {
+    right: 0;
+    width: 52%;
+    background: var(--right);
+    clip-path: polygon(23% 0, 100% 0, 100% 100%, 0 100%);
+    justify-content: flex-end;
+    text-align: right;
+    color: var(--cherry);
+  }
+
+  .bottom {
+    position: absolute;
+    top: 220mm;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: var(--bottom);
+    padding: 8mm 12mm 0;
+    display: flex;
+    gap: 8mm;
+  }
+  .bottom .text { flex: 1; }
+  .bottom h2 {
+    font-size: 9.4mm;
+    line-height: 1.05;
+    letter-spacing: -0.015em;
+    color: var(--dark);
+  }
+  .bottom h2 span { color: var(--red); }
+  .bottom p {
+    margin-top: 2.5mm;
+    font-size: 4.1mm;
+    line-height: 1.35;
+    color: rgba(23, 23, 29, 0.85);
+  }
+  .bottom .url {
+    margin-top: 4mm;
+    font-size: 5.6mm;
+    font-weight: bold;
+    color: #1f6fb5;
+  }
+  .qr {
+    flex: 0 0 44mm;
+    height: 44mm;
+    background: #fff;
+    border-radius: 2mm;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .qr img { width: 40mm; height: 40mm; display: none; }
+  html.qr-site .qr img { display: block; }
+  html.qr-site .qr { border: 0.4mm solid #dde5ee; }
+  html.qr-blank .qr { border: 0.4mm solid #dde5ee; }
+
+  /* ---------- Low-ink black and white version ---------- */
+  html.bw .sheet { background: #fff; }
+  html.bw .cloud { display: none; }
+  html.bw .plane, html.bw .crew img, html.bw .flag { filter: grayscale(1) contrast(1.15); }
+  html.bw .title h1 { color: #000; text-shadow: 0 1.2mm 0 #c9c9c9; }
+  html.bw .title .age { color: #000; }
+  html.bw .panel.l { background: #fff; color: #000; }
+  html.bw .panel.r { background: #ececec; color: #000; }
+  html.bw .panels { border-top: 0.8mm solid #000; }
+  html.bw .bottom { background: #fff; border-top: 0.8mm solid #000; }
+  html.bw .bottom h2, html.bw .bottom h2 span, html.bw .bottom .url, html.bw .bottom p { color: #000; }
+  html.bw .qr { border: 0.6mm solid #000; }
+</style>
+<script>
+  const q = new URLSearchParams(location.search);
+  document.documentElement.classList.add(q.get("v") === "bw" ? "bw" : "color");
+  document.documentElement.classList.add(q.get("qr") === "site" ? "qr-site" : "qr-blank");
+</script>
+</head>
+<body>
+<div class="sheet">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 8mm; left: 140mm; width: 84mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 64mm; left: -22mm; width: 62mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 100mm; left: 176mm; width: 54mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 140mm; left: 60mm; width: 70mm; opacity: 0.8;">
+
+  <img class="flag" src="https://assets.hackclub.com/flag-orpheus-top.svg" alt="Hack Club">
+
+  <img class="plane" src="art/biplane.png" alt="">
+
+  <div class="title">
+    <h1>Throttle</h1>
+    <p class="age">For teens ages 13–18.</p>
+  </div>
+
+  <div class="crew">
+    <img src="art/journal-the-design.png" alt="">
+    <img src="art/get-parts.png" alt="">
+    <img src="art/build-and-fly.png" alt="">
+  </div>
+
+  <div class="panels">
+    <div class="panel l">Build anything<br>that can fly.</div>
+    <div class="panel r">We fund it.<br>Win prizes!</div>
+  </div>
+
+  <div class="bottom">
+    <div class="text">
+      <h2>Join <span>Throttle</span> today!</h2>
+      <p>Design a plane, drone or rocket, get a grant for the parts, then build it and fly it. Throttle is a program by Hack Club, a 501(c)(3) nonprofit and global community of teenage makers.</p>
+      <p class="url">throttle.hackclub.com</p>
+    </div>
+    <div class="qr"><img src="qr.svg" alt=""></div>
+  </div>
+</div>
+</body>
+</html>

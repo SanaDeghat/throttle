@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Throttle poster (A3)</title>
+<style>
+  @font-face {
+    font-family: "Phantom Sans";
+    src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Regular.woff2") format("woff2");
+    font-weight: normal;
+  }
+  @font-face {
+    font-family: "Phantom Sans";
+    src: url("https://assets.hackclub.com/fonts/Phantom_Sans_0.7/Bold.woff2") format("woff2");
+    font-weight: bold;
+  }
+
+  /* A3 trim is 297 x 420 mm. The PDF adds 3 mm of bleed on every side. */
+  :root {
+    --bleed: 3mm;
+    --w: 297mm;
+    --h: 420mm;
+    --sky: #5aaee8;
+    --red: #ec3750;
+    --cherry: #b51f3a;
+    --dark: #17171d;
+  }
+  html.trim { --bleed: 0mm; }
+  @page { size: calc(297mm + 6mm) calc(420mm + 6mm); margin: 0; }
+  html.trim body { width: var(--w); height: var(--h); }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { background: var(--sky); }
+  body {
+    width: calc(var(--w) + 2 * var(--bleed));
+    height: calc(var(--h) + 2 * var(--bleed));
+    overflow: hidden;
+    font-family: "Phantom Sans", system-ui, sans-serif;
+    color: var(--dark);
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+
+  .sheet {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    background: var(--sky);
+    overflow: hidden;
+  }
+  /* Everything is placed against the trim edge, not the bleed edge. */
+  .trimbox {
+    position: absolute;
+    inset: var(--bleed);
+  }
+
+  .cloud { position: absolute; display: block; }
+
+  .flag {
+    position: absolute;
+    top: calc(-1 * var(--bleed));
+    left: 16mm;
+    width: 62mm;
+    z-index: 3;
+  }
+
+  .plane {
+    position: absolute;
+    top: 20mm;
+    left: 50%;
+    width: 212mm;
+    transform: translateX(-46%) rotate(-7deg);
+    z-index: 2;
+    filter: drop-shadow(0 3mm 0 rgba(23, 23, 29, 0.10));
+  }
+
+  .copy {
+    position: absolute;
+    top: 150mm;
+    left: 0;
+    right: 0;
+    text-align: center;
+    z-index: 2;
+  }
+  h1 {
+    font-size: 66mm;
+    line-height: 0.86;
+    font-weight: bold;
+    letter-spacing: -0.03em;
+    color: #fff;
+    text-shadow:
+      0 1.9mm 0 rgba(236, 55, 80, 0.5),
+      0 3.8mm 7mm rgba(236, 55, 80, 0.12);
+  }
+  .tagline {
+    margin-top: 9mm;
+    font-size: 15.5mm;
+    font-weight: bold;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+  }
+  .tagline span { color: var(--cherry); }
+  .sub {
+    margin-top: 5mm;
+    font-size: 6.6mm;
+    color: rgba(23, 23, 29, 0.85);
+  }
+
+  .scan {
+    position: absolute;
+    top: 282mm;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    align-items: center;
+    gap: 9mm;
+    padding: 7mm 11mm 7mm 7mm;
+    background: #fff;
+    border-radius: 7mm;
+    box-shadow: 0 2.2mm 0 rgba(23, 23, 29, 0.12);
+    z-index: 2;
+  }
+  .scan img { width: 58mm; height: 58mm; display: block; }
+  .scan-text { text-align: left; }
+  .scan-text .lead {
+    font-size: 11mm;
+    font-weight: bold;
+    line-height: 1.02;
+    letter-spacing: -0.01em;
+  }
+  .scan-text .lead span { color: var(--red); }
+  .scan-text .url {
+    margin-top: 4.5mm;
+    font-size: 6.4mm;
+    font-weight: bold;
+    color: #1f6fb5;
+  }
+  .scan-text .note {
+    margin-top: 2mm;
+    font-size: 5mm;
+    color: rgba(23, 23, 29, 0.7);
+    white-space: nowrap;
+  }
+
+  .motto {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 20mm;
+    text-align: center;
+    font-size: 27mm;
+    font-weight: bold;
+    letter-spacing: -0.015em;
+    color: var(--dark);
+    z-index: 2;
+    white-space: nowrap;
+  }
+  .motto i {
+    font-style: normal;
+    color: var(--red);
+    text-shadow: none;
+    margin: 0 4mm;
+  }
+</style>
+<script>
+  if (new URLSearchParams(location.search).get("bleed") === "0") {
+    document.documentElement.classList.add("trim");
+  }
+</script>
+</head>
+<body>
+<div class="sheet">
+  <!-- Clouds sit on the bleed so they can run off the edges. -->
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 14mm; left: 196mm; width: 120mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 92mm; left: -30mm; width: 98mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 150mm; left: 236mm; width: 82mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 252mm; left: -38mm; width: 112mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 268mm; left: 250mm; width: 74mm;">
+  <img class="cloud" src="art/cloud-b.webp" alt="" style="top: 384mm; left: 214mm; width: 130mm;">
+  <img class="cloud" src="art/cloud-a.webp" alt="" style="top: 392mm; left: -30mm; width: 96mm;">
+
+  <div class="trimbox">
+    <img class="flag" src="https://assets.hackclub.com/flag-orpheus-top.svg" alt="Hack Club">
+
+    <img class="plane" src="art/biplane.png" alt="">
+
+    <div class="copy">
+      <h1>Throttle</h1>
+      <p class="tagline">Build anything that can fly.<br><span>We fund it.</span></p>
+      <p class="sub">A Hack Club You Ship, We Ship program for teens aged 13 to 18</p>
+    </div>
+
+    <div class="scan">
+      <img src="qr.svg" alt="QR code to throttle.hackclub.com">
+      <div class="scan-text">
+        <p class="lead">Scan to start<br><span>your aircraft</span></p>
+        <p class="url">throttle.hackclub.com</p>
+        <p class="note">Questions? #throttle on the Hack Club Slack</p>
+      </div>
+    </div>
+
+    <p class="motto">Design<i>·</i>Build<i>·</i>Fly</p>
+  </div>
+</div>
+</body>
+</html>

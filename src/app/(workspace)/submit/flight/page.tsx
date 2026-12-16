@@ -5,6 +5,8 @@ import { Suspense } from "react";
 import { Checklist, type CheckItem } from "@/components/submit/Checklist";
 import { FlightSubmitForm } from "@/components/submit/FlightSubmitForm";
 import { Fuel, FuelIcon } from "@/components/ui/Fuel";
+import { IdvHint, idvChecklistItem } from "@/components/submit/IdvChecklist";
+import { idvMessage, refreshIdv } from "@/lib/auth/idv";
 import { requireUser } from "@/lib/auth/session";
 import {
   NO_REPO_MESSAGE,
@@ -59,11 +61,15 @@ async function FlightSubmit({ searchParams }: Props) {
   }
   const { project, entries } = own;
 
+  const idv = await refreshIdv(user);
   const checks = flightChecks(project, entries);
   const tier = toTier(project.tier);
   const hours = minutesToHours(checks.minutes);
 
+  const idvItem = idvChecklistItem(idv);
+  const idvBlock = idvItem.ok ? null : idvMessage(idv.status, idv.fresh);
   const items: CheckItem[] = [
+    idvItem,
     {
       ok: checks.hasRepo,
       label: "GitHub repo added",
@@ -102,6 +108,7 @@ async function FlightSubmit({ searchParams }: Props) {
 
       <h2 className="mt-8 mb-2 text-sm text-hc-muted">Checklist</h2>
       <Checklist items={items} />
+      <IdvHint {...idv} />
       {!checks.hasRepo && (
         <p className="mt-3 text-sm text-hc-dark/70">
           <Link
@@ -118,11 +125,11 @@ async function FlightSubmit({ searchParams }: Props) {
         <FlightSubmitForm
           projectId={project.id}
           blockedReason={
-            !checks.hasRepo
+            idvBlock ?? (!checks.hasRepo
               ? NO_REPO_MESSAGE
               : checks.ready
                 ? null
-                : "Log at least one build entry first."
+                : "Log at least one build entry first.")
           }
         />
       </div>

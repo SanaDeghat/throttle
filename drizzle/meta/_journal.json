@@ -29,6 +29,20 @@
       "when": 1797260341588,
       "tag": "0003_daily_visits",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797399529300,
+      "tag": "0004_quiet_spirit",
+      "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1797454891633,
+      "tag": "0005_slippery_shard",
+      "breakpoints": true
     }
   ]
 }

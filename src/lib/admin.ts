@@ -291,7 +291,7 @@ export async function listAllProjects(opts: {
 
 export type AdminUserRow = Pick<
   User,
-  "id" | "email" | "slackId" | "role" | "fuel" | "createdAt"
+  "id" | "email" | "slackId" | "idvStatus" | "newToHackClub" | "role" | "fuel" | "createdAt"
 > & {
   displayName: string;
   /** Staff only: needed to send grants. */
@@ -317,6 +317,8 @@ export async function listUsers(opts: { q: string; page: number }): Promise<Page
         id: users.id,
         displayName: displayNameSql<string>(users),
         legalName: users.name,
+        idvStatus: users.idvStatus,
+        newToHackClub: users.newToHackClub,
         email: users.email,
         slackId: users.slackId,
         role: users.role,

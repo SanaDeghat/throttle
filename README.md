@@ -17,6 +17,8 @@ To sign in without Hack Club Auth, open one of these while `npm run dev` is runn
 - http://localhost:3000/api/auth/dev?as=reviewer
 - http://localhost:3000/api/auth/dev?as=admin
 
+Add `&idv=pending` to try a maker whose ID is still in review. Dev sign-ins default to verified.
+
 ## What's here
 
 - `src/app/page.tsx`: landing page (sky hero, how it works, tiers, safety, FAQ)

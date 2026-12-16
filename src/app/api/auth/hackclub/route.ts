@@ -46,7 +46,7 @@ export async function GET(request: NextRequest) {
     response_type: "code",
     client_id: clientId,
     redirect_uri: redirectUri(),
-    scope: "openid email profile",
+    scope: "openid email profile slack_id verification_status",
     state,
     code_challenge: sha256Base64Url(verifier),
     code_challenge_method: "S256",

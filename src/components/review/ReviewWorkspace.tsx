@@ -37,6 +37,7 @@ type Props = {
   title: string;
   makerName: string;
   makerEmail?: string;
+  makerIdv: ReactNode;
   waiting: string;
   repoUrl: string | null;
   queueHref: string;
@@ -178,6 +179,7 @@ export function ReviewWorkspace(props: Props) {
           <span className="truncate font-mono text-xs text-hc-muted">
             {props.makerName}{props.makerEmail && " · " + props.makerEmail}
           </span>
+          {props.makerIdv}
           <span className="rounded border border-line px-1.5 py-px text-xs text-hc-muted">
             {kind === "design" ? "Design" : "Flight"}
           </span>

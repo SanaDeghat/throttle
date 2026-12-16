@@ -1,5 +1,6 @@
 import { sql } from "drizzle-orm";
 import {
+  boolean,
   check,
   date,
   integer,
@@ -76,6 +77,9 @@ export type FlightSubmissionData = {
   learned: string;
 };
 
+export const idvStatuses = ["verified", "over_18", "pending", "needs_submission", "rejected", "not_found"] as const;
+export type IdvStatus = (typeof idvStatuses)[number];
+
 export const users = pgTable(
   "users",
   {
@@ -89,12 +93,21 @@ export const users = pgTable(
     displayName: text("display_name"),
     slackId: text("slack_id"),
     hcaId: text("hca_id").unique(),
+    idvStatus: text("idv_status", { enum: idvStatuses }),
+    idvCheckedAt: timestamp("idv_checked_at", { withTimezone: true }),
+    // Set once, at first sign-in: true if they weren't ID-verified with Hack Club
+    // yet, so Throttle is likely their first program. Null for accounts made
+    // before this was tracked, or when Hack Club didn't say.
+    newToHackClub: boolean("new_to_hack_club"),
     avatarUrl: text("avatar_url"),
     role: userRole("role").default("maker").notNull(),
     fuel: integer("fuel").default(0).notNull(),
     createdAt: createdAt(),
   },
-  (t) => [check("users_email_lowercase", sql`${t.email} = lower(${t.email})`)],
+  (t) => [
+    check("users_email_lowercase", sql`${t.email} = lower(${t.email})`),
+    check("users_idv_status", sql`${t.idvStatus} is null or ${t.idvStatus} in ('verified', 'over_18', 'pending', 'needs_submission', 'rejected', 'not_found')`),
+  ],
 );
 
 export const dailyVisits = pgTable(
